@@ -12,9 +12,9 @@ use std::env;
 use std::fs;
 use std::process::ExitCode;
 
-use ldlt_pacn::deflate::SearchConfig;
-use ldlt_pacn::stream::{GzipDecoder, GzipEncoder};
-use ldlt_pacn::{gzip, lz4, rle, snappy, zip, zlib};
+use pacn::deflate::SearchConfig;
+use pacn::stream::{GzipDecoder, GzipEncoder};
+use pacn::{gzip, lz4, rle, snappy, zip, zlib};
 
 const OVERHEAD: usize = 64 * 1024;
 
@@ -304,8 +304,8 @@ fn run_rle(data: &[u8]) -> EvalOutcome {
 }
 
 fn run_deflate_fixed(data: &[u8]) -> EvalOutcome {
-    use ldlt_pacn::deflate::DeflateCompressor;
-    use ldlt_pacn::inflate;
+    use pacn::deflate::DeflateCompressor;
+    use pacn::inflate;
     let t = std::time::Instant::now();
     let mut compressed = vec![0u8; data.len() * 2 + OVERHEAD];
     let mut c = DeflateCompressor::new();
@@ -324,8 +324,8 @@ fn run_deflate_fixed(data: &[u8]) -> EvalOutcome {
 }
 
 fn run_deflate_dynamic(data: &[u8]) -> EvalOutcome {
-    use ldlt_pacn::deflate::DeflateCompressor;
-    use ldlt_pacn::inflate;
+    use pacn::deflate::DeflateCompressor;
+    use pacn::inflate;
     let t = std::time::Instant::now();
     let mut compressed = vec![0u8; data.len() * 2 + OVERHEAD];
     let mut c = DeflateCompressor::new();

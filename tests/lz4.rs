@@ -2,7 +2,7 @@ use std::fs;
 use std::path::PathBuf;
 use std::process::Command;
 
-use ldlt_pacn::lz4::{
+use pacn::lz4::{
     compress_block, compress_frame, decompress_block, decompress_frame, xxhash32, Lz4Error,
     FRAME_BLOCK_SIZE, FRAME_MAGIC,
 };
@@ -737,7 +737,7 @@ fn frame_truncated_at_every_prefix() {
 }
 
 fn temp_dir(name: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("ldlt_pacn_lz4_{}_{}", std::process::id(), name));
+    let dir = std::env::temp_dir().join(format!("pacn_lz4_{}_{}", std::process::id(), name));
     let _ = fs::remove_dir_all(&dir);
     fs::create_dir_all(&dir).unwrap();
     dir

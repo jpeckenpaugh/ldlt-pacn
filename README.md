@@ -1,4 +1,4 @@
-# ldlt-pacn
+# pacn
 
 **Lodolite Packing Utility** — a deterministic, dependency-free `no_std` Rust
 toolkit for raw DEFLATE, zlib, ZIP, GZIP, LZ4, Snappy, and RLE/PackBits streams,
@@ -28,14 +28,14 @@ contained package for packing bytes in and unpacking them back out.
 - **RLE / PackBits** — classic byte-run and PackBits encoders/decoders.
 - **Streaming GZIP** — `stream::GzipDecoder` and `stream::GzipEncoder`
   state machines with bounded 32 KiB memory for chunked input/output.
-- **Legacy NSC2 LZSS codec** kept as `ldlt_pacn::Compressor`.
+- **Legacy NSC2 LZSS codec** kept as `pacn::Compressor`.
 - Caller-provided buffers everywhere: works on bare metal, wasm, or hosted.
 
 ## Quick start (library)
 
 ```rust
-use ldlt_pacn::deflate::SearchConfig;
-use ldlt_pacn::gzip;
+use pacn::deflate::SearchConfig;
+use pacn::gzip;
 
 let input = b"pack it in, pack it out\n".repeat(100);
 let mut scratch = vec![0u8; input.len() * 2 + 1024];
@@ -48,8 +48,8 @@ assert_eq!(&back[..m], &input[..]);
 ```
 
 ```rust
-use ldlt_pacn::deflate::SearchConfig;
-use ldlt_pacn::zip;
+use pacn::deflate::SearchConfig;
+use pacn::zip;
 
 let input = b"{\"ok\":true}\n".repeat(100);
 let mut scratch = vec![0u8; input.len() * 2 + 1024];
@@ -74,7 +74,7 @@ For payloads larger than memory or fixed buffers, use the chunked state
 machines in `stream`:
 
 ```rust
-use ldlt_pacn::stream::{GzipDecoder, GzipEncoder};
+use pacn::stream::{GzipDecoder, GzipEncoder};
 
 let input = b"pack it in, pack it out\n".repeat(10_000);
 let mut enc = GzipEncoder::new();

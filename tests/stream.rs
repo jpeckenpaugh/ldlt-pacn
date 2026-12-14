@@ -2,7 +2,7 @@ use std::fs;
 use std::path::PathBuf;
 use std::process::Command;
 
-use ldlt_pacn::stream::{GzipDecoder, GzipEncoder, StreamError};
+use pacn::stream::{GzipDecoder, GzipEncoder, StreamError};
 
 fn crc32(data: &[u8]) -> u32 {
     let mut c: u32 = 0xffff_ffff;
@@ -20,11 +20,8 @@ fn crc32(data: &[u8]) -> u32 {
 }
 
 fn temp_dir(name: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!(
-        "ldlt_pacn_stream_test_{}_{}",
-        std::process::id(),
-        name
-    ));
+    let dir =
+        std::env::temp_dir().join(format!("pacn_stream_test_{}_{}", std::process::id(), name));
     let _ = fs::remove_dir_all(&dir);
     fs::create_dir_all(&dir).unwrap();
     dir

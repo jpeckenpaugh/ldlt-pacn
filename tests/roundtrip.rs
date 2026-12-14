@@ -2,11 +2,11 @@ use std::fs;
 use std::path::PathBuf;
 use std::process::Command;
 
-use ldlt_pacn::deflate::{DeflateCompressor, SearchConfig};
-use ldlt_pacn::{gzip, inflate, zip};
+use pacn::deflate::{DeflateCompressor, SearchConfig};
+use pacn::{gzip, inflate, zip};
 
 fn temp_dir(name: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("ldlt_pacn_test_{}_{}", std::process::id(), name));
+    let dir = std::env::temp_dir().join(format!("pacn_test_{}_{}", std::process::id(), name));
     let _ = fs::remove_dir_all(&dir);
     fs::create_dir_all(&dir).unwrap();
     dir

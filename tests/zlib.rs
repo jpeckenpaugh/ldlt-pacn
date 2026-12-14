@@ -1,5 +1,5 @@
-use ldlt_pacn::deflate::{DeflateCompressor, SearchConfig};
-use ldlt_pacn::zlib::{
+use pacn::deflate::{DeflateCompressor, SearchConfig};
+use pacn::zlib::{
     adler32, compress_zlib, read_zlib, validate_header, write_zlib, Adler32, ZlibError,
 };
 

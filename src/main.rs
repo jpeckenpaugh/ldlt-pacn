@@ -3,8 +3,8 @@ use std::fs;
 use std::path::Path;
 use std::process::ExitCode;
 
-use ldlt_pacn::deflate::SearchConfig;
-use ldlt_pacn::{gzip, zip};
+use pacn::deflate::SearchConfig;
+use pacn::{gzip, zip};
 
 const USAGE: &str = "\
 pacn — Lodolite Packing Utility

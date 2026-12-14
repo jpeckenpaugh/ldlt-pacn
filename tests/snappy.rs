@@ -1,4 +1,4 @@
-use ldlt_pacn::snappy::{
+use pacn::snappy::{
     compress_block, compress_frame, crc32c, decompress_block, decompress_frame, mask_crc,
     SnappyError, MAX_FRAME_CHUNK,
 };

@@ -1,7 +1,7 @@
 #![no_std]
 #![forbid(unsafe_code)]
 
-//! # ldlt-pacn — Lodolite Packing Utility
+//! # pacn — Lodolite Packing Utility
 //!
 //! A deterministic, allocation-free, zero-dependency `no_std` packing toolkit:
 //!

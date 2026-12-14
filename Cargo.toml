@@ -1,18 +1,18 @@
 [package]
-name = "ldlt-pacn"
+name = "pacn"
 version = "0.1.0"
 edition = "2021"
 rust-version = "1.70"
 license = "MIT"
 description = "Lodolite Packing Utility — deterministic no_std DEFLATE, zlib, ZIP, GZIP, LZ4, Snappy, and RLE codec"
 repository = "https://github.com/jpeckenpaugh/ldlt-pacn"
-documentation = "https://docs.rs/ldlt-pacn"
+documentation = "https://docs.rs/pacn"
 readme = "README.md"
 keywords = ["compression", "deflate", "gzip", "zip", "no_std"]
 categories = ["compression", "no-std"]
 
 [lib]
-name = "ldlt_pacn"
+name = "pacn"
 path = "src/lib.rs"
 
 [[bin]]

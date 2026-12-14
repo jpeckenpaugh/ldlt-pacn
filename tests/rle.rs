@@ -1,6 +1,4 @@
-use ldlt_pacn::rle::{
-    packbits_compress, packbits_decompress, rle_compress, rle_decompress, RleError,
-};
+use pacn::rle::{packbits_compress, packbits_decompress, rle_compress, rle_decompress, RleError};
 
 fn packbits_roundtrip(data: &[u8]) {
     let mut compressed = vec![0u8; data.len() + data.len() / 128 + 8];
