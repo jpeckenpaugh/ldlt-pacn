@@ -17,7 +17,8 @@ contained package for packing bytes in and unpacking them back out.
   archives, look up entries by exact name or suffix, verify CRC32 and size.
 - **GZIP (RFC 1952)** — compress to a `.gz` member, expand one or more
   concatenated members, parse optional headers (`FEXTRA`, `FNAME`, `FCOMMENT`,
-  `FHCRC`), verify per-member CRC32 and ISIZE.
+  `FHCRC`), verify per-member CRC32 and ISIZE, and stream larger payloads in
+  chunks with bounded memory.
 - **zlib (RFC 1950)** — header validation, raw DEFLATE integration, Adler-32
   verification, and fail-closed trailing-data checks.
 - **LZ4** — raw block format and frame format with xxHash32 checksums and
@@ -67,6 +68,51 @@ let m = zip::decompress_entry(&entry, &mut out).unwrap();
 assert_eq!(&out[..m], &input[..]);
 ```
 
+### Streaming GZIP
+
+For payloads larger than memory or fixed buffers, use the chunked state
+machines in `stream`:
+
+```rust
+use ldlt_pacn::stream::{GzipDecoder, GzipEncoder};
+
+let input = b"pack it in, pack it out\n".repeat(10_000);
+let mut enc = GzipEncoder::new();
+let mut gz = Vec::new();
+let mut out = [0u8; 256];
+let mut pos = 0;
+while pos < input.len() {
+    let end = (pos + 256).min(input.len());
+    let (consumed, written) = enc.encode(&input[pos..end], &mut out).unwrap();
+    pos += consumed;
+    gz.extend_from_slice(&out[..written]);
+}
+loop {
+    let written = enc.finish(&mut out).unwrap();
+    gz.extend_from_slice(&out[..written]);
+    if enc.is_finished() { break; }
+}
+
+let mut dec = GzipDecoder::new();
+let mut back = Vec::new();
+let mut pos = 0;
+while pos < gz.len() {
+    let end = (pos + 256).min(gz.len());
+    let (consumed, written) = dec.decode(&gz[pos..end], &mut out).unwrap();
+    pos += consumed;
+    back.extend_from_slice(&out[..written]);
+    if consumed == 0 && written == 0 { break; }
+}
+dec.finish().unwrap();
+assert_eq!(back, input);
+```
+
+The streaming encoder emits deterministic gzip headers and fixed-Huffman
+DEFLATE blocks with greedy 32 KiB-window matching; the decoder handles stored,
+fixed, and dynamic blocks, optional headers, and concatenated members. Both
+hold only bounded state (32 KiB window plus small tables) and perform no
+allocation.
+
 ## CLI (`pacn`)
 
 The crate also ships a small std-only command-line utility:
@@ -107,17 +153,32 @@ Pass an explicit output path as the third argument. The library itself stays
 | `rle::{packbits_compress, packbits_decompress}` | PackBits RLE |
 | `rle::{rle_compress, rle_decompress}` | Byte-run RLE |
 | `stream::{GzipEncoder, GzipDecoder}` | Chunked bounded-memory GZIP state machines |
+| `lz4::{FRAME_MAGIC, FRAME_BLOCK_SIZE, MAX_OFFSET, MIN_MATCH}` | LZ4 format constants |
+| `snappy::{crc32c, mask_crc, MAX_FRAME_CHUNK}` | Snappy checksum helpers/constants |
+| `deflate::BlockSplit` | Fixed-size dynamic-block splitting option |
 
 ## Bounds and behavior
 
 - DEFLATE uses a 32 KiB window for ZIP/gzip compatibility.
 - Fixed-capacity APIs; callers supply input, output, and scratch buffers.
 - Gzip output is deterministic: no optional fields, `MTIME=0`, `XFL=0`,
-  `OS=255`.
-- Decoding verifies container sizes and CRC32; corrupt/truncated input fails
-  closed with explicit errors.
+  `OS=255`; zlib writes the deterministic `78 9c` header.
+- Decoding verifies container sizes and checksums (CRC32, Adler-32, CRC32C,
+  xxHash32 where the format provides one); corrupt/truncated input fails closed
+  with explicit errors.
 - The dynamic-Huffman encoder favors deterministic simplicity over matching
   `gzip -9` ratios byte-for-byte.
+- LZ4 frame output uses independent 64 KiB blocks with content size and content
+  checksum, falling back to uncompressed blocks when compression does not
+  shrink a block. Skippable/legacy/concatenated/dictionary frames are not
+  supported.
+- Snappy emits raw blocks and framed streams (64 KiB chunks with masked CRC32C).
+  The compressor uses a fixed 4096-entry hash table and copy-1/copy-2 tags;
+  the decoder also accepts copy-4 tags.
+- RLE/PackBits and raw LZ4/Snappy blocks carry no checksum by format design;
+  use the container/framed variants when corruption detection is required.
+- Streaming GZIP prioritizes bounded memory and correctness over ratio; its
+  encoder uses fixed-Huffman blocks only.
 
 ## Evals and testing
 
@@ -146,8 +207,9 @@ boundary cases, multi-member streams, and system-tool interoperability with
 
 Extracted and reorganized from the NSC codec in
 [`ll-pact-livive-net`](https://github.com/jpeckenpaugh/ll-pact-livive-net)
-(`codec/nsc`) for the LodaLite packing paradigm, with GZIP support added and
-packaged as the standalone Lodolite Packing Utility.
+(`codec/nsc`) for the LodaLite packing paradigm, then extended with standalone
+GZIP, zlib, LZ4, Snappy, RLE/PackBits, and streaming GZIP support as the
+Lodolite Packing Utility.
 
 ## License
 

@@ -12,7 +12,9 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
+          targets: wasm32-unknown-unknown
       - run: cargo fmt --check
       - run: cargo clippy --all-targets -- -D warnings
       - run: cargo test
-      - run: cargo build --lib --release
+      - run: cargo run --release --example eval
+      - run: cargo build --lib --release --target wasm32-unknown-unknown

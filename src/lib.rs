@@ -3,12 +3,17 @@
 
 //! # ldlt-pacn — Lodolite Packing Utility
 //!
-//! A deterministic, allocation-free, zero-dependency `no_std` packing codec:
+//! A deterministic, allocation-free, zero-dependency `no_std` packing toolkit:
 //!
 //! - [`deflate`]: raw RFC 1951 DEFLATE encoder (fixed and dynamic Huffman)
 //! - [`inflate`]: raw RFC 1951 DEFLATE decoder (stored, fixed, dynamic blocks)
-//! - [`zip`]: single/multi-entry ZIP reader and single-entry ZIP writer (method 0/8)
+//! - [`zlib`]: RFC 1950 zlib streams with Adler-32 verification
+//! - [`zip`]: single/multi-entry ZIP reader and ZIP writer (method 0/8)
 //! - [`gzip`]: RFC 1952 GZIP reader/writer including multi-member streams and CRC/ISIZE checks
+//! - [`stream`]: bounded-memory chunked GZIP encoder/decoder state machines
+//! - [`lz4`]: LZ4 raw block and frame codecs with xxHash32 checksums
+//! - [`snappy`]: Snappy raw block and framed stream codecs with CRC32C checksums
+//! - [`rle`]: byte-run RLE and PackBits codecs
 //! - [`Compressor`]: legacy NSC2 LZSS container codec
 //!
 //! All codecs operate on caller-provided buffers. The crate itself performs no
