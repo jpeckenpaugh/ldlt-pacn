@@ -1,7 +1,8 @@
 # ldlt-pacn
 
 **Lodolite Packing Utility** — a deterministic, dependency-free `no_std` Rust
-codec for raw DEFLATE, ZIP, and GZIP streams.
+toolkit for raw DEFLATE, zlib, ZIP, GZIP, LZ4, Snappy, and RLE/PackBits streams,
+plus a bounded-memory streaming GZIP API.
 
 The name *pacn* reads like **Pack In** (or *packin'* / *pack it in*): one small
 contained package for packing bytes in and unpacking them back out.
@@ -17,6 +18,15 @@ contained package for packing bytes in and unpacking them back out.
 - **GZIP (RFC 1952)** — compress to a `.gz` member, expand one or more
   concatenated members, parse optional headers (`FEXTRA`, `FNAME`, `FCOMMENT`,
   `FHCRC`), verify per-member CRC32 and ISIZE.
+- **zlib (RFC 1950)** — header validation, raw DEFLATE integration, Adler-32
+  verification, and fail-closed trailing-data checks.
+- **LZ4** — raw block format and frame format with xxHash32 checksums and
+  uncompressed-block fallback.
+- **Snappy** — raw block format and framed stream format with masked CRC32C
+  chunk checksums.
+- **RLE / PackBits** — classic byte-run and PackBits encoders/decoders.
+- **Streaming GZIP** — `stream::GzipDecoder` and `stream::GzipEncoder`
+  state machines with bounded 32 KiB memory for chunked input/output.
 - **Legacy NSC2 LZSS codec** kept as `ldlt_pacn::Compressor`.
 - Caller-provided buffers everywhere: works on bare metal, wasm, or hosted.
 
@@ -88,6 +98,15 @@ Pass an explicit output path as the third argument. The library itself stays
 | `gzip::compress_gzip` | Deflate + gzip writer from raw bytes |
 | `gzip::read_gzip` | Gzip expansion for one or more members |
 | `gzip::header_len` / `is_gzip` / `isize_hint` | Gzip header inspection helpers |
+| `zlib::{adler32, Adler32}` | Adler-32 checksum |
+| `zlib::{compress_zlib, read_zlib, write_zlib, validate_header}` | RFC 1950 zlib stream codec |
+| `lz4::{compress_block, decompress_block}` | LZ4 raw block codec |
+| `lz4::{compress_frame, decompress_frame, xxhash32}` | LZ4 frame codec + xxHash32 |
+| `snappy::{compress_block, decompress_block}` | Snappy raw block codec |
+| `snappy::{compress_frame, decompress_frame, crc32c}` | Snappy framed stream + CRC32C |
+| `rle::{packbits_compress, packbits_decompress}` | PackBits RLE |
+| `rle::{rle_compress, rle_decompress}` | Byte-run RLE |
+| `stream::{GzipEncoder, GzipDecoder}` | Chunked bounded-memory GZIP state machines |
 
 ## Bounds and behavior
 
@@ -100,19 +119,28 @@ Pass an explicit output path as the third argument. The library itself stays
 - The dynamic-Huffman encoder favors deterministic simplicity over matching
   `gzip -9` ratios byte-for-byte.
 
-## Testing
+## Evals and testing
 
 ```sh
 cargo test
 cargo fmt --check
-cargo clippy --all-targets -- -D warnings
+cargo clippy --all-targets --all-features -- -D warnings
 cargo build --lib
+cargo run --release --example eval
+cargo run --release --example eval -- path/to/file1 path/to/file2
 ```
 
-Tests cover raw DEFLATE round trips, gzip round trips, multi-member gzip,
-optional gzip headers and CRC/size/trailing-data failures, ZIP round trips,
-multi-entry archive lookup, and two-way interoperability with system `gzip`
-and `zip`/`unzip`.
+The `eval` example runs every codec against deterministic fixtures (JSONL-like
+events, repetitive text, zeros, alternating bytes, pseudo-random bytes, and a
+mixed payload) or against files passed on the command line. For each case it
+compresses, decompresses, and requires byte-for-byte equality; container codecs
+also verify checksum/trailer tampering is rejected. It prints sizes, ratios, and
+timings, and exits non-zero if any codec compromises the payload.
+
+Tests cover raw DEFLATE, zlib, ZIP, GZIP, streaming GZIP, LZ4, Snappy, and RLE
+round trips, malformed/truncated/checksum failures, output bounds, chunk
+boundary cases, multi-member streams, and system-tool interoperability with
+`gzip`, `zip`/`unzip`, and `lz4` where available.
 
 ## Lineage
 

@@ -1,13 +1,14 @@
 SHELL := /bin/sh
 CARGO ?= cargo
 
-.PHONY: help check test test-release lint fmt fmt-check clippy package clean
+.PHONY: help check test test-release eval lint fmt fmt-check clippy package clean
 
 help:
 	@printf '%s\n' \
 	  '  make check        test + lint' \
 	  '  make test         debug tests' \
 	  '  make test-release optimized tests' \
+	  '  make eval         end-to-end compression integrity evals' \
 	  '  make lint         fmt check + clippy -D warnings' \
 	  '  make fmt          format sources' \
 	  '  make fmt-check    verify formatting' \
@@ -23,6 +24,9 @@ test:
 
 test-release:
 	$(CARGO) test --all-features --release
+
+eval:
+	$(CARGO) run --release --example eval
 
 lint: fmt-check clippy
 
