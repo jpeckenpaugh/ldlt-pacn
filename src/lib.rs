@@ -38,7 +38,12 @@ const MAX_PROBES: usize = 16;
 pub mod deflate;
 pub mod gzip;
 pub mod inflate;
+pub mod lz4;
+pub mod rle;
+pub mod snappy;
+pub mod stream;
 pub mod zip;
+pub mod zlib;
 
 /// Legacy NSC2 LZSS-style compressor with an explicit state machine.
 ///

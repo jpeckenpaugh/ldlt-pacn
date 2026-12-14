@@ -1,0 +1,1 @@
+//! snappy codec (implementation pending).
