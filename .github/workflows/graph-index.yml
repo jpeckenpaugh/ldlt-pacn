@@ -1,0 +1,19 @@
+name: Graph Index
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  index:
+    uses: jpeckenpaugh/ldlt-gfy/.github/workflows/graph-index.yml@main
+    with:
+      ref: ${{ github.sha }}
+      gfy_image: ghcr.io/jpeckenpaugh/gfy-index@sha256:d44374237ca4d77feb97846d0287f63fe67c12ffe985431a64447a80ba0a0335
+      upload_release_assets: ${{ github.event_name == 'release' }}
